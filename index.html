@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Choctaw Groupchat Elite</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root{
+ --bg:#0b0b0b;
+ --panel:#111;
+ --text:#fff;
+ --accent:#ff8c00;
+ --other:#222;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font-family:'Segoe UI',sans-serif;
+ height:100vh;
+ display:flex;
+ flex-direction:column;
+}
+@keyframes blink{
+ 0%, 100% { opacity: 1; }
+ 50% { opacity: 0.3; }
+}
+header{
+ background:var(--accent);
+ color:black;
+ padding:10px 16px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ font-weight:700;
+}
+button{
+ background:var(--accent);
+ border:none;
+ border-radius:14px;
+ padding:10px 16px;
+ font-weight:700;
+ cursor:pointer;
+}
+input{
+ width:100%;
+ padding:10px;
+ border-radius:10px;
+ border:none;
+ margin:6px 0;
+}
+#login{
+ flex:1;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+}
+#loginBox{
+ background:var(--panel);
+ padding:30px;
+ border-radius:14px;
+ width:100%;
+ max-width:400px;
+ text-align:center;
+}
+#chat{
+ flex:1;
+ display:none;
+ flex-direction:column;
+ max-width:1200px;
+ margin:auto;
+ width:100%;
+}
+#messages{
+ flex:1;
+ overflow-y:auto;
+ padding:20px;
+}
+.msg{
+ display:flex;
+ gap:10px;
+ margin-bottom:14px;
+ max-width:85%;
+}
+.msg.self{
+ margin-left:auto;
+ flex-direction:row-reverse;
+}
+.avatar{
+ width:40px;
+ height:40px;
+ border-radius:50%;
+ cursor:pointer;
+}
+.msg-content{
+ background:var(--other);
+ padding:12px 16px;
+ border-radius:18px;
+}
+.msg.self .msg-content{
+ background:var(--accent);
+ color:black;
+}
+.name{
+ font-weight:bold;
+ font-size:14px;
+ cursor:pointer;
+}
+.role{
+ font-size:11px;
+ margin-left:6px;
+ opacity:.8;
+}
+.role-owner{
+ font-size:11px;
+ margin-left:6px;
+ color:#ffd700;
+ text-shadow:0 0 10px #ffd700;
+ font-weight:bold;
+}
+.role-mod{
+ font-size:11px;
+ margin-left:6px;
+ color:#ff6b6b;
+ text-shadow:0 0 10px #ff6b6b;
+ font-weight:bold;
+}
+.custom-role{
+ font-size:11px;
+ margin-left:6px;
+ padding:2px 6px;
+ border-radius:6px;
+ text-shadow:0 0 8px currentColor;
+}
+.reply-box{
+ font-size:12px;
+ opacity:0.7;
+ margin-bottom:6px;
+ padding:6px;
+ background:rgba(255,255,255,0.1);
+ border-radius:6px;
+}
+.edited{
+ font-size:11px;
+ opacity:0.6;
+ margin-top:4px;
+}
+.reactions{
+ display:flex;
+ gap:6px;
+ margin-top:6px;
+ flex-wrap:wrap;
+}
+.reaction{
+ background:rgba(255,255,255,0.1);
+ padding:4px 8px;
+ border-radius:10px;
+ font-size:12px;
+ cursor:pointer;
+ transition:all 0.2s;
+}
+.reaction:hover{
+ background:rgba(255,255,255,0.2);
+ transform:scale(1.05);
+}
+.delete-btn{
+ font-size:11px;
+ opacity:0.6;
+ cursor:pointer;
+ margin-top:4px;
+ display:inline-block;
+ padding:2px 6px;
+ border-radius:4px;
+ background:rgba(255,0,0,0.2);
+}
+.delete-btn:hover{
+ opacity:1;
+ background:rgba(255,0,0,0.4);
+}
+#inputBar{
+ display:flex;
+ padding:14px;
+ background:var(--panel);
+ gap:10px;
+}
+#messageInput{
+ flex:1;
+ background:#000;
+ color:white;
+}
+#menu{
+ position:fixed;
+ background:#222;
+ border-radius:8px;
+ padding:8px;
+ display:none;
+ z-index:2000;
+}
+#menu div{
+ padding:8px 12px;
+ cursor:pointer;
+ border-radius:6px;
+}
+#menu div:hover{
+ background:#333;
+}
+#profileModal{
+ position:fixed;
+ left:50%;
+ top:50%;
+ transform:translate(-50%,-50%);
+ background:#111;
+ padding:25px;
+ border-radius:14px;
+ width:360px;
+ display:none;
+ z-index:3000;
+ box-shadow:0 0 20px rgba(0,0,0,0.5);
+}
+#profileModal h3{
+ margin-top:0;
+ color:var(--accent);
+}
+#profileModal .profile-section{
+ margin:15px 0;
+}
+#profileModal .profile-label{
+ font-size:12px;
+ opacity:0.7;
+ margin-bottom:5px;
+}
+#profileModal img{
+ width:80px;
+ height:80px;
+ border-radius:50%;
+ margin:10px 0;
+}
+#overlay{
+ position:fixed;
+ top:0;
+ left:0;
+ right:0;
+ bottom:0;
+ background:rgba(0,0,0,0.7);
+ display:none;
+ z-index:2999;
+}
+#dmPanel{
+ position:fixed;
+ right:0;
+ top:0;
+ bottom:0;
+ width:400px;
+ background:#0d0d0d;
+ border-left:2px solid var(--accent);
+ display:none;
+ flex-direction:column;
+ z-index:3001;
+}
+#dmHeader{
+ background:var(--accent);
+ color:black;
+ padding:12px;
+ font-weight:bold;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+#dmMessages{
+ flex:1;
+ overflow-y:auto;
+ padding:15px;
+}
+#dmInput{
+ display:flex;
+ padding:12px;
+ background:var(--panel);
+ gap:8px;
+}
+#dmMessageInput{
+ flex:1;
+ background:#000;
+ color:white;
+}
+.friend-status{
+ font-size:11px;
+ color:#4CAF50;
+ margin-top:5px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <span id="online">👥 0</span>
+ <span>Choctaw Groupchat</span>
+ <span></span>
+</header>
+
+<div id="pinnedBar" style="
+ display:none;
+ background:#1a1a1a;
+ padding:10px;
+ text-align:center;
+ border-bottom:2px solid var(--accent);
+ font-size:14px;">
+ 📌 <span id="pinnedText"></span>
+</div>
+
+<div id="login">
+ <div id="loginBox">
+  <h2>Login</h2>
+  <input id="loginUser" placeholder="Username">
+  <input id="loginPass" type="password" placeholder="Password">
+  <button onclick="login()">Login</button>
+  <hr>
+  <button onclick="createAccount()">Create Account</button>
+ </div>
+</div>
+
+<div id="chat">
+ <div id="replyPreview" style="
+  display:none;
+  background:#111;
+  padding:8px 14px;
+  font-size:12px;
+  border-left:3px solid var(--accent);">
+  Replying to <span id="replyUser"></span>:
+  <span id="replyText"></span>
+  <button onclick="cancelReply()" style="margin-left:10px">✖</button>
+ </div>
+ <div id="messages"></div>
+ <div id="inputBar">
+  <input id="messageInput" placeholder="Type a message…">
+  <button onclick="sendMessage()">Send</button>
+ </div>
+</div>
+
+<div id="menu"></div>
+
+<div id="overlay"></div>
+
+<div id="profileModal">
+ <h3 id="profileUsername">Profile</h3>
+ <div id="profileContent"></div>
+</div>
+
+<div id="dmPanel">
+ <div id="dmHeader">
+  <span id="dmTitle">Direct Message</span>
+  <button onclick="closeDM()" style="background:#d32f2f">Close</button>
+ </div>
+ <div id="dmMessages"></div>
+ <div id="dmInput">
+  <input id="dmMessageInput" placeholder="Type a message...">
+  <button onclick="sendDM()">Send</button>
+ </div>
+</div>
+
+<div id="modPanel" style="
+ position:fixed;
+ left:50%;
+ top:50%;
+ transform:translate(-50%,-50%);
+ background:#111;
+ padding:20px;
+ border-radius:14px;
+ width:320px;
+ display:none;
+ z-index:3000;">
+ <h3>Mod Panel</h3>
+ <input id="modUser" placeholder="Username">
+ <button onclick="makeMod()">Make Mod</button>
+ <button onclick="removeMod()">Remove Mod</button>
+ <hr>
+ <button onclick="banUser()">Ban User</button>
+ <button onclick="unbanUser()">Unban User</button>
+ <hr>
+ <input id="roleName" placeholder="Custom Role Name">
+ <input id="roleColor" type="color">
+ <button onclick="setCustomRole()">Set Custom Role</button>
+ <hr>
+ <button onclick="closeModPanel()">Close</button>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+<script>
+/* ================= GLOBAL VARIABLES ================= */
+let db;
+let currentUser = "";
+let displayName = "";
+let userRole = "user";
+let customRole = null;
+let replyTarget = null;
+let userBio = "";
+let userPfp = "";
+let activeDMUser = null;
+let friends = [];
+let mutedUsers = [];
+let messageElements = {};
+let friendRequests = [];
+let lastFriendRequestCount = 0;
+
+/* ================= INITIALIZE FIREBASE ================= */
+const firebaseConfig = {
+  apiKey: "AIzaSyBjO0hO949Friegeepqb6nOsHn6YWRgyx8",
+  authDomain: "choctaw-groupchat.firebaseapp.com",
+  databaseURL: "https://choctaw-groupchat-default-rtdb.firebaseio.com",
+  projectId: "choctaw-groupchat",
+  storageBucket: "choctaw-groupchat.firebasestorage.app",
+  messagingSenderId: "224701340006",
+  appId: "1:224701340006:web:e396295355baa7003050a7",
+  measurementId: "G-Z2RFPN1FKC"
+};
+firebase.initializeApp(firebaseConfig);
+db = firebase.database();
+
+/* ================= UTILS ================= */
+function hash(str){
+ return Array.from(new TextEncoder().encode(str))
+  .reduce((a,b)=>a+b,0);
+}
+
+function linkify(text){
+ const urlRegex = /(https?:\/\/[^\s]+)/g;
+ return text.replace(urlRegex, '<a href="$1" target="_blank">$1</a>');
+}
+
+/* ================= PERMISSIONS ================= */
+function isOwner(){ return userRole==="owner"; }
+function isMod(){ return userRole==="mod" || userRole==="owner"; }
+
+/* ================= AUTH ================= */
+function login(){
+ const u = document.getElementById('loginUser').value.trim();
+ const p = document.getElementById('loginPass').value;
+ if(!u||!p) return alert("Fill all fields");
+
+ db.ref("banned/"+u).once("value",ban=>{
+  if(ban.exists()) return alert("You are banned");
+
+  db.ref("users/"+u).once("value",snap=>{
+   if(!snap.exists() || snap.val().hash !== hash(p)){
+    alert("Login failed");
+   }else{
+    // Save credentials to localStorage
+    localStorage.setItem("chatUser", u);
+    localStorage.setItem("chatPass", hash(p));
+    requestNotificationPermission();
+    initApp(u);
+   }
+  });
+ });
+}
+
+function createAccount(){
+ const u = document.getElementById('loginUser').value.trim();
+ const p = document.getElementById('loginPass').value;
+ if(!u||!p) return alert("Fill all fields");
+
+ db.ref("users").once("value",snap=>{
+  const isFirst = !snap.exists();
+  const role = isFirst ? "owner" : "user";
+
+  db.ref("users/"+u).set({
+   hash: hash(p),
+   role,
+   created: Date.now()
+  },()=>{
+   alert("Account created");
+   // Save credentials to localStorage
+   localStorage.setItem("chatUser", u);
+   localStorage.setItem("chatPass", hash(p));
+   requestNotificationPermission();
+   initApp(u);
+  });
+ });
+}
+
+function autoLogin(){
+ const savedUser = localStorage.getItem("chatUser");
+ const savedPass = localStorage.getItem("chatPass");
+ 
+ if(savedUser && savedPass){
+  db.ref("banned/"+savedUser).once("value",ban=>{
+   if(ban.exists()){
+    localStorage.removeItem("chatUser");
+    localStorage.removeItem("chatPass");
+    return;
+   }
+
+   db.ref("users/"+savedUser).once("value",snap=>{
+    if(snap.exists() && snap.val().hash == savedPass){
+     requestNotificationPermission();
+     initApp(savedUser);
+    } else {
+     localStorage.removeItem("chatUser");
+     localStorage.removeItem("chatPass");
+    }
+   });
+  });
+ }
+}
+
+/* ================= INIT ================= */
+function initApp(user){
+ currentUser = user;
+ displayName = user;
+
+ db.ref("users/"+user).on("value",s=>{
+  const data = s.val();
+  userRole = data.role;
+  customRole = data.customRole || null;
+  displayName = data.displayName || user;
+  userBio = data.bio || "";
+  userPfp = data.pfp || "";
+  friends = data.friends || [];
+  mutedUsers = data.muted || [];
+  document.getElementById('login').style.display="none";
+  document.getElementById('chat').style.display="flex";
+ });
+
+ db.ref("online/"+user).set(true);
+ db.ref("online/"+user).onDisconnect().remove();
+
+ db.ref("online").on("value",s=>{
+  document.getElementById('online').innerText = "👥 "+s.numChildren();
+ });
+
+ db.ref("pinned").on("value",snap=>{
+  if(!snap.exists()){
+   document.getElementById('pinnedBar').style.display="none";
+   return;
+  }
+  document.getElementById('pinnedBar').style.display="block";
+  document.getElementById('pinnedText').innerText = snap.val().text;
+ });
+
+ listenMessages();
+ listenForDMNotifications();
+ listenForFriendRequests();
+}
+
+/* ================= DM NOTIFICATIONS ================= */
+function listenForDMNotifications(){
+ // Listen for new DMs from all friends
+ friends.forEach(friend => {
+  const dmKey = [currentUser, friend].sort().join("_");
+  
+  db.ref("dms/"+dmKey).limitToLast(1).on("child_added", snap => {
+   const dm = snap.val();
+   
+   // Only notify if from someone else and DM panel isn't open to them
+   if(dm.from !== currentUser && activeDMUser !== dm.from){
+    showDMNotification(dm.from, dm.text);
+   }
+  });
+ });
+}
+
+function showDMNotification(from, text){
+ // Browser notification if permitted
+ if("Notification" in window && Notification.permission === "granted"){
+  new Notification("New DM from "+from, {
+   body: text.substring(0, 100),
+   icon: `https://ui-avatars.com/api/?name=${from}`
+  });
+ }
+ 
+ // Visual notification in header
+ const header = document.querySelector('header span:last-child');
+ header.innerHTML = `<span style="color:#ff6b6b;animation:blink 1s infinite">💬 New DM from ${from}</span>`;
+ 
+ setTimeout(() => {
+  header.innerHTML = "";
+ }, 5000);
+}
+
+/* ================= FRIEND REQUEST NOTIFICATIONS ================= */
+function listenForFriendRequests(){
+ // Get initial count
+ db.ref("users/"+currentUser+"/friendRequests").once("value", snap => {
+  friendRequests = snap.val() || [];
+  lastFriendRequestCount = friendRequests.length;
+ });
+ 
+ // Listen for new friend requests
+ db.ref("users/"+currentUser+"/friendRequests").on("value", snap => {
+  friendRequests = snap.val() || [];
+  
+  // Only notify if count increased (new request)
+  if(friendRequests.length > lastFriendRequestCount){
+   const newRequest = friendRequests[friendRequests.length - 1];
+   showFriendRequestNotification(newRequest);
+  }
+  
+  lastFriendRequestCount = friendRequests.length;
+ });
+}
+
+function showFriendRequestNotification(from){
+ // Browser notification
+ if("Notification" in window && Notification.permission === "granted"){
+  new Notification("Friend Request from "+from, {
+   body: "Click to view their profile",
+   icon: `https://ui-avatars.com/api/?name=${from}`
+  });
+ }
+ 
+ // Visual notification in header
+ const header = document.querySelector('header span:last-child');
+ header.innerHTML = `<span style="color:#4CAF50;animation:blink 1s infinite" onclick="showProfile('${from}')">👥 Friend request from ${from} - Click to view</span>`;
+ 
+ setTimeout(() => {
+  header.innerHTML = "";
+ }, 8000);
+}
+
+// Request notification permission on login
+function requestNotificationPermission(){
+ if("Notification" in window && Notification.permission === "default"){
+  Notification.requestPermission();
+ }
+}
+
+/* ================= CHAT ================= */
+function listenMessages(){
+ const messagesDiv = document.getElementById('messages');
+ messagesDiv.innerHTML="";
+ messageElements = {};
+ 
+ db.ref("messages").limitToLast(200).on("child_added",snap=>{
+  renderMessage(snap.key, snap.val());
+ });
+ 
+ // Listen for removed messages
+ db.ref("messages").on("child_removed", snap=>{
+  const id = snap.key;
+  if(messageElements[id]){
+   messageElements[id].remove();
+   delete messageElements[id];
+  }
+ });
+ 
+ // Listen for changed messages (edits, reactions, etc)
+ db.ref("messages").on("child_changed", snap=>{
+  const id = snap.key;
+  const m = snap.val();
+  
+  // Remove old element
+  if(messageElements[id]){
+   messageElements[id].remove();
+  }
+  
+  // Re-render updated message
+  renderMessage(id, m);
+ });
+}
+
+function renderMessage(id, m){
+ // Skip muted users
+ if(mutedUsers.includes(m.user)) return;
+ 
+ const messagesDiv = document.getElementById('messages');
+ const isMe = m.user === currentUser;
+
+ const div = document.createElement("div");
+ div.className = "msg" + (isMe ? " self" : "");
+ div.oncontextmenu = e => openMenu(e, id, m);
+ div.setAttribute("data-msg-id", id);
+ 
+ // Store reference
+ messageElements[id] = div;
+
+ let badge = "";
+ if(m.role === "owner") badge += "<span class='role-owner'>(Owner 👑)</span>";
+ if(m.role === "mod") badge += "<span class='role-mod'>(Mod 🔨)</span>";
+ if(m.customRole){
+  badge += `<span class="custom-role" style="background:${m.customRole.color}">
+   ${m.customRole.name}
+  </span>`;
+ }
+
+ let replyHTML = "";
+ if(m.reply){
+  replyHTML = `<div class="reply-box">↪ ${m.reply.user}: ${m.reply.text}</div>`;
+ }
+
+ let reactHTML = "";
+ if(m.reactions){
+  reactHTML = '<div class="reactions">' +
+   Object.entries(m.reactions).map(([e, v]) => {
+    const count = Object.keys(v).length;
+    const userReacted = v[currentUser];
+    const style = userReacted ? 'background:rgba(255,140,0,0.3);border:1px solid var(--accent)' : '';
+    return `<span class="reaction" style="${style}" onclick="react('${id}','${e}')">${e} ${count}</span>`;
+   }).join("") +
+  '</div>';
+ }
+ 
+ let deleteHTML = "";
+ if(isOwner() || m.user === currentUser){
+  deleteHTML = `<div class="delete-btn" onclick="deleteMessage('${id}')">🗑️ Delete</div>`;
+ }
+
+ const pfpUrl = m.pfp || `https://ui-avatars.com/api/?name=${m.user}`;
+
+ div.innerHTML = `
+  <img class="avatar" src="${pfpUrl}" onclick="showProfile('${m.user}')">
+  <div class="msg-content">
+   <div class="name" onclick="showProfile('${m.user}')">
+    ${m.displayName || m.user} ${badge}
+   </div>
+   ${replyHTML}
+   <div>${linkify(m.text)}</div>
+   ${m.edited ? '<div class="edited">(edited)</div>' : ""}
+   ${reactHTML}
+   ${deleteHTML}
+  </div>
+ `;
+ 
+ messagesDiv.appendChild(div);
+ messagesDiv.scrollTop = messagesDiv.scrollHeight;
+}
+
+function sendMessage(){
+ const val = document.getElementById('messageInput').value.trim();
+ if(!val) return;
+
+ const msg = {
+  user: currentUser,
+  displayName: displayName,
+  role: userRole,
+  customRole,
+  pfp: userPfp,
+  text: val,
+  time: Date.now()
+ };
+
+ if(replyTarget){
+  msg.reply = replyTarget;
+  replyTarget = null;
+  document.getElementById('replyPreview').style.display="none";
+ }
+
+ db.ref("messages").push(msg);
+ document.getElementById('messageInput').value="";
+}
+
+document.getElementById('messageInput').onkeydown=e=>{if(e.key==="Enter")sendMessage();};
+
+/* ================= CONTEXT MENU ================= */
+function openMenu(e,id,m){
+ e.preventDefault();
+ const menuDiv = document.getElementById('menu');
+ menuDiv.innerHTML="";
+
+ if(m.user===currentUser){
+  addMenu("✏️ Edit",()=>editMsg(id,m));
+ }
+
+ addMenu("↪ Reply",()=>replyMsg(m));
+ addMenu("🔥 React",()=>react(id,"🔥"));
+ addMenu("😂 React",()=>react(id,"😂"));
+ addMenu("❤️ React",()=>react(id,"❤️"));
+
+ if(isMod()){
+  addMenu("📌 Pin",()=>pinMsg(id,m));
+ }
+ 
+ if(isOwner() || m.user===currentUser){
+  addMenu("🗑️ Delete",()=>{
+   db.ref("messages/"+id).remove();
+   document.getElementById('menu').style.display="none";
+  });
+ }
+
+ menuDiv.style.display="block";
+ menuDiv.style.left=e.pageX+"px";
+ menuDiv.style.top=e.pageY+"px";
+}
+
+function addMenu(text,fn){
+ const d=document.createElement("div");
+ d.innerText=text;
+ d.onclick=()=>{
+  fn();
+  document.getElementById('menu').style.display="none";
+ };
+ document.getElementById('menu').appendChild(d);
+}
+
+document.addEventListener("click",()=>{
+ document.getElementById('menu').style.display="none";
+});
+
+/* ================= REPLY SYSTEM ================= */
+function replyMsg(m){
+ replyTarget = {
+  user: m.displayName || m.user,
+  text: m.text
+ };
+ document.getElementById('replyPreview').style.display="block";
+ document.getElementById('replyUser').innerText = replyTarget.user;
+ document.getElementById('replyText').innerText = replyTarget.text;
+}
+
+function cancelReply(){
+ replyTarget=null;
+ document.getElementById('replyPreview').style.display="none";
+}
+
+/* ================= PIN ================= */
+function pinMsg(id,m){
+ db.ref("pinned").set({
+  text: m.text,
+  user: m.user,
+  time: Date.now()
+ });
+}
+
+/* ================= EDIT ================= */
+function editMsg(id,m){
+ const n = prompt("Edit message", m.text);
+ if(!n || n===m.text) return;
+ db.ref("messages/"+id).update({
+  text:n,
+  edited:true
+ });
+}
+
+/* ================= REACTIONS ================= */
+function react(id,emo){
+ const r = db.ref(`messages/${id}/reactions/${emo}/${currentUser}`);
+ r.once("value",s=>{
+  s.exists()?r.remove():r.set(true);
+ });
+}
+
+function deleteMessage(id){
+ if(confirm("Delete this message?")){
+  db.ref("messages/"+id).remove();
+ }
+}
+
+/* ================= MOD PANEL ================= */
+document.addEventListener("keydown",e=>{
+ if(e.ctrlKey && e.key==="m" && isMod()){
+  openModPanel();
+ }
+});
+
+function openModPanel(){
+ document.getElementById('modPanel').style.display="block";
+}
+
+function closeModPanel(){
+ document.getElementById('modPanel').style.display="none";
+}
+
+/* ================= USER ACTIONS ================= */
+function makeMod(){
+ if(!isOwner()) return alert("Owner only");
+ const u=document.getElementById('modUser').value.trim();
+ if(!u) return;
+ db.ref("users/"+u).update({role:"mod"});
+ alert(u+" is now a mod");
+}
+
+function removeMod(){
+ if(!isOwner()) return alert("Owner only");
+ const u=document.getElementById('modUser').value.trim();
+ if(!u) return;
+ db.ref("users/"+u).update({role:"user"});
+ alert(u+" is no longer a mod");
+}
+
+function banUser(){
+ if(!isMod()) return;
+ const u=document.getElementById('modUser').value.trim();
+ if(!u) return;
+ db.ref("banned/"+u).set(true);
+ alert(u+" banned");
+}
+
+function unbanUser(){
+ if(!isMod()) return;
+ const u=document.getElementById('modUser').value.trim();
+ if(!u) return;
+ db.ref("banned/"+u).remove();
+ alert(u+" unbanned");
+}
+
+/* ================= CUSTOM ROLES ================= */
+function setCustomRole(){
+ if(!isMod()) return;
+ const u=document.getElementById('modUser').value.trim();
+ const name=document.getElementById('roleName').value.trim();
+ const color=document.getElementById('roleColor').value;
+ if(!u||!name) return;
+ db.ref("users/"+u+"/customRole").set({
+  name,
+  color
+ });
+ alert("Custom role set for "+u);
+}
+
+/* ================= PROFILE POPUP ================= */
+function showProfile(user){
+ if(!user) return;
+ 
+ document.getElementById('overlay').style.display="block";
+ document.getElementById('profileModal').style.display="block";
+ document.getElementById('profileUsername').innerText = user;
+ 
+ db.ref("users/"+user).once("value",s=>{
+  if(!s.exists()){
+   document.getElementById('profileContent').innerHTML = "<p>User not found</p>";
+   return;
+  }
+  
+  const d = s.val();
+  const pfpUrl = d.pfp || `https://ui-avatars.com/api/?name=${user}`;
+  const isFriend = friends.includes(user);
+  const isMuted = mutedUsers.includes(user);
+  const hasFriendRequest = friendRequests.includes(user);
+  
+  if(user === currentUser){
+   // Own profile - edit options
+   const myPfpUrl = userPfp || `https://ui-avatars.com/api/?name=${currentUser}`;
+   
+   let pendingRequestsHTML = "";
+   if(friendRequests.length > 0){
+    pendingRequestsHTML = `
+     <hr>
+     <h4>Friend Requests (${friendRequests.length})</h4>
+     ${friendRequests.map(req => `
+      <div style="padding:8px;background:#222;margin:4px 0;border-radius:6px;display:flex;justify-content:space-between;align-items:center;">
+       <span onclick="showProfile('${req}')" style="cursor:pointer">${req}</span>
+       <div>
+        <button onclick="acceptFriendRequest('${req}')" style="padding:4px 8px;margin:0 2px">Accept</button>
+        <button onclick="declineFriendRequest('${req}')" style="padding:4px 8px;margin:0 2px;background:#d32f2f">Decline</button>
+       </div>
+      </div>
+     `).join("")}
+    `;
+   }
+   
+   document.getElementById('profileContent').innerHTML = `
+    <img src="${myPfpUrl}">
+    <div class="profile-section">
+     <div class="profile-label">Display Name</div>
+     <input id="editDisplayName" value="${displayName}">
+    </div>
+    <div class="profile-section">
+     <div class="profile-label">Bio</div>
+     <input id="editBio" placeholder="Write a bio..." value="${userBio}">
+    </div>
+    <div class="profile-section">
+     <div class="profile-label">Profile Picture URL</div>
+     <input id="editPfp" placeholder="https://..." value="${userPfp}">
+    </div>
+    ${pendingRequestsHTML}
+    <hr>
+    <button onclick="saveProfile()">Save Profile</button>
+    <button onclick="logout()">Logout</button>
+    <button onclick="closeProfileModal()">Close</button>
+   `;
+  } else {
+   // Other user's profile
+   let html = `
+    <img src="${pfpUrl}">
+    <div class="profile-section">
+     <div class="profile-label">Display Name</div>
+     <div>${d.displayName || user}</div>
+    </div>
+    <div class="profile-section">
+     <div class="profile-label">Bio</div>
+     <div>${d.bio || 'No bio set'}</div>
+    </div>
+    <div class="profile-section">
+     <div class="profile-label">Role</div>
+     <div>${d.role}${d.customRole ? ' - ' + d.customRole.name : ''}</div>
+    </div>
+   `;
+   
+   // Friend/DM controls
+   html += `<hr><h4>Social</h4>`;
+   if(isFriend){
+    html += `
+     <div class="friend-status">✓ Friends</div>
+     <button onclick="removeFriend('${user}')">Remove Friend</button>
+     <button onclick="openDM('${user}')">Send DM</button>
+    `;
+   } else if(hasFriendRequest){
+    html += `
+     <div style="color:#ffd700">⏳ Sent friend request</div>
+     <button onclick="cancelFriendRequest('${user}')">Cancel Request</button>
+    `;
+   } else {
+    html += `<button onclick="addFriend('${user}')">Add Friend</button>`;
+   }
+   
+   if(isMuted){
+    html += `<button onclick="unmuteUser('${user}')">Unmute</button>`;
+   } else {
+    html += `<button onclick="muteUser('${user}')">Mute</button>`;
+   }
+   
+   // Owner/Mod controls
+   if(isOwner() || isMod()){
+    html += `<hr><h4>Mod Controls</h4>`;
+    
+    if(isOwner()){
+     if(d.role === "mod"){
+      html += `<button onclick="removeUserMod('${user}')">Remove Mod</button>`;
+     } else {
+      html += `<button onclick="makeUserMod('${user}')">Make Mod</button>`;
+     }
+    }
+    
+    html += `
+     <button onclick="kickUser('${user}')">Kick User</button>
+     <button onclick="banTargetUser('${user}')">Ban User</button>
+     <button onclick="unbanTargetUser('${user}')">Unban User</button>
+    `;
+   }
+   
+   html += `<hr><button onclick="closeProfileModal()">Close</button>`;
+   document.getElementById('profileContent').innerHTML = html;
+  }
+ });
+}
+
+function closeProfileModal(){
+ document.getElementById('overlay').style.display="none";
+ document.getElementById('profileModal').style.display="none";
+}
+
+document.getElementById('overlay').onclick = closeProfileModal;
+
+function saveProfile(){
+ const newDisplayName = document.getElementById('editDisplayName').value.trim();
+ const newBio = document.getElementById('editBio').value.trim();
+ const newPfp = document.getElementById('editPfp').value.trim();
+ 
+ db.ref("users/"+currentUser).update({
+  displayName: newDisplayName || currentUser,
+  bio: newBio,
+  pfp: newPfp
+ });
+ 
+ displayName = newDisplayName || currentUser;
+ userBio = newBio;
+ userPfp = newPfp;
+ 
+ alert("Profile updated!");
+ closeProfileModal();
+}
+
+function logout(){
+ db.ref("online/"+currentUser).remove();
+ localStorage.removeItem("chatUser");
+ localStorage.removeItem("chatPass");
+ currentUser = "";
+ displayName = "";
+ userRole = "user";
+ document.getElementById('login').style.display="flex";
+ document.getElementById('chat').style.display="none";
+ closeProfileModal();
+}
+
+function makeUserMod(user){
+ db.ref("users/"+user).update({role:"mod"});
+ alert(user+" is now a mod");
+ closeProfileModal();
+}
+
+function removeUserMod(user){
+ db.ref("users/"+user).update({role:"user"});
+ alert(user+" is no longer a mod");
+ closeProfileModal();
+}
+
+function kickUser(user){
+ db.ref("online/"+user).remove();
+ alert(user+" has been kicked");
+ closeProfileModal();
+}
+
+function banTargetUser(user){
+ db.ref("banned/"+user).set(true);
+ db.ref("online/"+user).remove();
+ alert(user+" has been banned");
+ closeProfileModal();
+}
+
+function unbanTargetUser(user){
+ db.ref("banned/"+user).remove();
+ alert(user+" has been unbanned");
+ closeProfileModal();
+}
+
+/* ================= FRIEND SYSTEM ================= */
+function addFriend(user){
+ // Add to their friend requests
+ db.ref("users/"+user+"/friendRequests").once("value", snap => {
+  const requests = snap.val() || [];
+  if(!requests.includes(currentUser)){
+   requests.push(currentUser);
+   db.ref("users/"+user+"/friendRequests").set(requests);
+  }
+ });
+ 
+ alert("Friend request sent to "+user);
+ closeProfileModal();
+}
+
+function acceptFriendRequest(user){
+ // Add them to my friends
+ if(!friends.includes(user)){
+  friends.push(user);
+  db.ref("users/"+currentUser+"/friends").set(friends);
+ }
+ 
+ // Add me to their friends
+ db.ref("users/"+user+"/friends").once("value", snap => {
+  const theirFriends = snap.val() || [];
+  if(!theirFriends.includes(currentUser)){
+   theirFriends.push(currentUser);
+   db.ref("users/"+user+"/friends").set(theirFriends);
+  }
+ });
+ 
+ // Remove from friend requests
+ friendRequests = friendRequests.filter(f => f !== user);
+ db.ref("users/"+currentUser+"/friendRequests").set(friendRequests);
+ 
+ alert("You are now friends with "+user);
+ closeProfileModal();
+}
+
+function removeFriend(user){
+ friends = friends.filter(f => f !== user);
+ db.ref("users/"+currentUser+"/friends").set(friends);
+ 
+ // Remove me from their friends too
+ db.ref("users/"+user+"/friends").once("value", snap => {
+  let theirFriends = snap.val() || [];
+  theirFriends = theirFriends.filter(f => f !== currentUser);
+  db.ref("users/"+user+"/friends").set(theirFriends);
+ });
+ 
+ alert("Removed "+user+" from friends");
+ closeProfileModal();
+}
+
+function declineFriendRequest(user){
+ friendRequests = friendRequests.filter(f => f !== user);
+ db.ref("users/"+currentUser+"/friendRequests").set(friendRequests);
+ alert("Declined friend request from "+user);
+ closeProfileModal();
+}
+
+function cancelFriendRequest(user){
+ // Remove from their friend requests
+ db.ref("users/"+user+"/friendRequests").once("value", snap => {
+  let requests = snap.val() || [];
+  requests = requests.filter(r => r !== currentUser);
+  db.ref("users/"+user+"/friendRequests").set(requests);
+ });
+ 
+ alert("Cancelled friend request to "+user);
+ closeProfileModal();
+}
+
+function muteUser(user){
+ if(!mutedUsers.includes(user)){
+  mutedUsers.push(user);
+  db.ref("users/"+currentUser+"/muted").set(mutedUsers);
+  alert(user+" has been muted");
+  closeProfileModal();
+  // Refresh messages to hide muted user
+  listenMessages();
+ }
+}
+
+function unmuteUser(user){
+ mutedUsers = mutedUsers.filter(u => u !== user);
+ db.ref("users/"+currentUser+"/muted").set(mutedUsers);
+ alert(user+" has been unmuted");
+ closeProfileModal();
+ // Refresh messages
+ listenMessages();
+}
+
+/* ================= DM SYSTEM ================= */
+function openDM(user){
+ db.ref("users/"+user+"/friends").once("value", s=>{
+  const theirFriends = s.val() || [];
+  
+  if(!friends.includes(user)){
+   alert("You must be friends with "+user+" to DM them!");
+   return;
+  }
+  
+  if(!theirFriends.includes(currentUser)){
+   alert(user+" hasn't added you as a friend yet!");
+   return;
+  }
+  
+  // Both are friends - open DM
+  activeDMUser = user;
+  document.getElementById('dmPanel').style.display="flex";
+  document.getElementById('dmTitle').innerText = "DM: "+user;
+  closeProfileModal();
+  loadDMs(user);
+ });
+}
+
+function loadDMs(user){
+ const dmMessagesDiv = document.getElementById('dmMessages');
+ dmMessagesDiv.innerHTML = "";
+ 
+ const dmKey = [currentUser, user].sort().join("_");
+ 
+ db.ref("dms/"+dmKey).limitToLast(100).on("child_added", snap=>{
+  const dm = snap.val();
+  const div = document.createElement("div");
+  const isMe = dm.from === currentUser;
+  div.className = "msg" + (isMe ? " self" : "");
+  
+  div.innerHTML = `
+   <div class="msg-content">
+    <div class="name">${dm.from}</div>
+    <div>${linkify(dm.text)}</div>
+   </div>
+  `;
+  
+  dmMessagesDiv.appendChild(div);
+  dmMessagesDiv.scrollTop = dmMessagesDiv.scrollHeight;
+ });
+}
+
+function sendDM(){
+ if(!activeDMUser) return;
+ 
+ const val = document.getElementById('dmMessageInput').value.trim();
+ if(!val) return;
+ 
+ const dmKey = [currentUser, activeDMUser].sort().join("_");
+ 
+ db.ref("dms/"+dmKey).push({
+  from: currentUser,
+  to: activeDMUser,
+  text: val,
+  time: Date.now()
+ });
+ 
+ document.getElementById('dmMessageInput').value = "";
+}
+
+document.getElementById('dmMessageInput').onkeydown = e => {
+ if(e.key === "Enter") sendDM();
+};
+
+function closeDM(){
+ document.getElementById('dmPanel').style.display="none";
+ activeDMUser = null;
+ db.ref("dms").off();
+}
+
+/* ================= AUTO-LOGIN ON PAGE LOAD ================= */
+window.addEventListener('load', function(){
+ setTimeout(autoLogin, 500);
+});
+</script>
+
+</body>
+</html>
