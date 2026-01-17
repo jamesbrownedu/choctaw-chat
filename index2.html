@@ -127,12 +127,12 @@ input{
  text-shadow:0 0 10px #ff6b6b;
  font-weight:bold;
 }
+/* Updated Custom Role CSS to match Owner/Mod style base */
 .custom-role{
  font-size:11px;
  margin-left:6px;
- padding:2px 6px;
- border-radius:6px;
- text-shadow:0 0 8px currentColor;
+ font-weight:bold;
+ /* Color and Shadow are set inline by JS */
 }
 .reply-box{
  font-size:12px;
@@ -379,8 +379,10 @@ input{
  <button onclick="banUser()">Ban User</button>
  <button onclick="unbanUser()">Unban User</button>
  <hr>
- <input id="roleName" placeholder="Custom Role Name">
- <input id="roleColor" type="color">
+ <h4>Add Custom Role</h4>
+ <input id="roleName" placeholder="Role Name (e.g. VIP)">
+ <input id="roleEmoji" placeholder="Role Emoji (e.g. ⭐)">
+ <input id="roleColor" type="color" value="#ffffff">
  <button onclick="setCustomRole()">Set Custom Role</button>
  <hr>
  <button onclick="closeModPanel()">Close</button>
@@ -680,9 +682,13 @@ function renderMessage(id, m){
  let badge = "";
  if(m.role === "owner") badge += "<span class='role-owner'>(Owner 👑)</span>";
  if(m.role === "mod") badge += "<span class='role-mod'>(Mod 🔨)</span>";
+ 
  if(m.customRole){
-  badge += `<span class="custom-role" style="background:${m.customRole.color}">
-   ${m.customRole.name}
+  // Updated custom role renderer to support Emoji and Color Glow
+  const cr = m.customRole;
+  const emoji = cr.emoji ? cr.emoji : '';
+  badge += `<span class="custom-role" style="color:${cr.color}; text-shadow: 0 0 10px ${cr.color}">
+   (${cr.name} ${emoji})
   </span>`;
  }
 
@@ -901,10 +907,14 @@ function setCustomRole(){
  if(!isMod()) return;
  const u=document.getElementById('modUser').value.trim();
  const name=document.getElementById('roleName').value.trim();
+ const emoji=document.getElementById('roleEmoji').value.trim();
  const color=document.getElementById('roleColor').value;
- if(!u||!name) return;
+ 
+ if(!u || !name) return alert("Please enter Username and Role Name");
+ 
  db.ref("users/"+u+"/customRole").set({
   name,
+  emoji,
   color
  });
  alert("Custom role set for "+u);
@@ -973,6 +983,11 @@ function showProfile(user){
    `;
   } else {
    // Other user's profile
+   let roleDisplay = d.role;
+   if(d.customRole){
+    roleDisplay += ` (${d.customRole.name} ${d.customRole.emoji || ''})`;
+   }
+
    let html = `
     <img src="${pfpUrl}">
     <div class="profile-section">
@@ -985,7 +1000,7 @@ function showProfile(user){
     </div>
     <div class="profile-section">
      <div class="profile-label">Role</div>
-     <div>${d.role}${d.customRole ? ' - ' + d.customRole.name : ''}</div>
+     <div>${roleDisplay}</div>
     </div>
    `;
    
